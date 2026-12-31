@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f6fb;
+  --bg-panel: #ffffff;
+  --bg-panel-2: #eef0f8;
+  --border: #e2e5f2;
+  --text: #10121c;
+  --text-muted: #4c5268;
+  --text-dim: #7d839a;
+  --primary: #2f5fe0;
+  --primary-2: #5b8dff;
+  --secondary: #7c4cf0;
+  --secondary-2: #a86cff;
+  --amber: #c97a1f;
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(16, 18, 28, 0.08);
+  --grid-line: rgba(47, 95, 224, 0.06);
+}
+
+.dark {
+  --bg: #030308;
+  --bg-panel: #0c0f1c;
+  --bg-panel-2: #101426;
+  --border: #1f2437;
+  --text: #eef0fa;
+  --text-muted: #939ab8;
+  --text-dim: #5b6180;
+  --primary: #5b8dff;
+  --primary-2: #7fa8ff;
+  --secondary: #a06bff;
+  --secondary-2: #c197ff;
+  --amber: #f0a857;
+  --glass-bg: rgba(13, 16, 28, 0.55);
+  --glass-border: rgba(150, 165, 255, 0.12);
+  --grid-line: rgba(120, 140, 255, 0.06);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--bg-panel);
+  --color-panel-2: var(--bg-panel-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-dim: var(--text-dim);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-secondary: var(--secondary);
+  --color-secondary-2: var(--secondary-2);
+  --color-amber: var(--amber);
+  --font-display: "Syne", "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Faint fixed grid + radial glow backdrop — dark theme only, sits behind
+   the particle canvas so the page never feels empty even without motion. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -19;
+  pointer-events: none;
+  background:
+    radial-gradient(560px circle at 12% -6%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 62%),
+    radial-gradient(620px circle at 92% 8%, color-mix(in oklab, var(--secondary) 18%, transparent), transparent 62%);
+  opacity: 0.9;
+}
+
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--primary-2), var(--secondary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-brand {
+  background-image: linear-gradient(120deg, var(--primary), var(--secondary));
+}
+
+.font-display {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Base panel — used everywhere a card/panel is needed. Subtle glass blur,
+   soft border, gentle lift + glow on hover. Motion-safe by default. */
+.card {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.02) inset;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-hover {
+  cursor: default;
+}
+
+.card-hover:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--glass-border));
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px -20px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hover:hover {
+    transform: none;
+  }
+}
+
+/* A 1px gradient "hairline" border for elements that should stand out
+   (featured cards, primary panels) without a heavy fill. */
+.border-gradient {
+  position: relative;
+}
+.border-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.glow-btn {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+  box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -10px color-mix(in oklab, var(--primary) 65%, transparent);
+  filter: brightness(1.05);
+}
+.glow-btn:active {
+  transform: translateY(0);
+}
+
+.chip {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  color: var(--text-muted);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--primary-2);
+}
+.section-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+/* 2D fallback of the MOKAI constellation, hidden once WebGL is running. */
+html[data-webgl="on"] .webgl-fallback {
+  display: none;
+}
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fallback-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.webgl-fallback .spin {
+  transform-origin: 50% 50%;
+  animation: orbit-spin 90s linear infinite;
+}
+.webgl-fallback .pulse {
+  animation: fallback-pulse 2.4s ease-in-out infinite;
+}
+
+/* MOKAI story: the SVG architecture is the 2D view on mobile and without
+   WebGL; on desktop with WebGL the 3D scene takes its place. */
+@media (min-width: 1024px) {
+  html[data-webgl="on"] .mokai-2d {
+    display: none;
+  }
+}
